@@ -1,0 +1,13 @@
+{
+  "name": "music-of-the-spheres",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@fontsource/silkscreen": "5.2.8",
+    "astronomy-engine": "2.1.19",
+    "tone": "15.1.22"
+  }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Music of the Spheres</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/astronomy.js" defer></script>
+  <script src="vendor/tone.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="mots.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div id="tuning" class="tuning">
+      <h1><button id="tuning-title" type="button" aria-expanded="false" aria-controls="tuning-panel">Music of the Spheres</button></h1>
+      <div id="tuning-panel" class="tuning-panel" hidden>
+        <div class="tuning-copy">
+          <p>Distance from Earth acts like the length of a string. One astronomical unit (AU) gives C4 before the octave is assigned. Double the distance, and that frequency halves.</p>
+          <p>Each body plays the nearest note in a scale based on ratios in Plato’s <i>Timaeus</i>. The Sun plays in octave 2, Jupiter and Saturn in octave 3, Mercury and Mars in octave 5, and the other bodies in octave 4. Earth supplies the C4 reference.</p>
+          <a href="https://en.wikipedia.org/wiki/Musica_universalis" target="_blank" rel="noreferrer">Music of the spheres on Wikipedia</a>
+        </div>
+      </div>
+    </div>
+    <button id="sound" class="sound" type="button" data-playing="true" aria-label="Pause sound" title="Pause sound">
+      <span class="sound-icon" aria-hidden="true"></span>
+    </button>
+  </header>
+  <main id="sky" aria-label="Sun-centered solar system map">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div id="planets"></div>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden>
+      <strong id="planet-name"></strong>
+      <span id="planet-distance"></span>
+      <span id="planet-note"></span>
+    </div>
+    <p id="audio-error" class="audio-error" role="status" hidden></p>
+  </main>
+  <footer class="site-footer">
+    Made by <a href="https://github.com/aleburbridge" target="_blank" rel="noreferrer">Alex Bridgeman</a>
+  </footer>
+</body>
+</html>
