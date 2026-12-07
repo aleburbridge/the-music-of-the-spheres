@@ -1,16 +1,16 @@
 const planets = [
   { name: 'Sun', radius: 695700, octave: 2, color: '#ffc56c', detail: '#ffe9a5', marks: [[3, 2, 4, 2], [1, 5, 2, 2], [7, 5, 4, 1], [5, 8, 5, 2]] },
-  { name: 'Earth', radius: 6371, angle: 239, color: '#5a9de8', detail: '#81dcae', marks: [[2, 2, 4, 3], [4, 5, 2, 3], [8, 7, 3, 2]] },
-  { name: 'Mercury', radius: 2439.4, angle: 190, octave: 5, color: '#b3afbf', detail: '#908b9b', marks: [[2, 3, 3, 3], [8, 7, 3, 2]] },
-  { name: 'Venus', radius: 6051.8, angle: 291, color: '#edc37e', detail: '#ffe0a8', marks: [[1, 3, 7, 2], [5, 7, 6, 1]] },
-  { name: 'Mars', radius: 3389.9, angle: 73, octave: 5, color: '#e68169', detail: '#b74f41', marks: [[3, 3, 7, 3], [2, 7, 4, 2]] },
-  { name: 'Jupiter', radius: 69911, angle: 330, octave: 3, color: '#dcb595', detail: '#aa674e', marks: [[0, 3, 12, 2], [0, 8, 12, 1], [7, 7, 3, 3]] },
-  { name: 'Saturn', radius: 58232, angle: 144, octave: 3, color: '#ddca8d', detail: '#f6e5a8', marks: [[0, 3, 12, 2], [0, 7, 12, 1]] },
-  { name: 'Uranus', radius: 25362, angle: 42, color: '#8dddda', detail: '#b6eeeb', marks: [[0, 3, 12, 1], [1, 5, 8, 2]] },
-  { name: 'Neptune', radius: 24622, angle: 221, color: '#7f94ed', detail: '#a3b3ff', marks: [[1, 2, 7, 2], [4, 7, 6, 1]] },
+  { name: 'Mercury', radius: 2439.4, octave: 5, color: '#b3afbf', detail: '#908b9b', marks: [[2, 3, 3, 3], [8, 7, 3, 2]] },
+  { name: 'Venus', radius: 6051.8, color: '#edc37e', detail: '#ffe0a8', marks: [[1, 3, 7, 2], [5, 7, 6, 1]] },
+  { name: 'Earth', radius: 6371, color: '#5a9de8', detail: '#81dcae', marks: [[2, 2, 4, 3], [4, 5, 2, 3], [8, 7, 3, 2]] },
+  { name: 'Mars', radius: 3389.9, octave: 5, color: '#e68169', detail: '#b74f41', marks: [[3, 3, 7, 3], [2, 7, 4, 2]] },
+  { name: 'Jupiter', radius: 69911, octave: 3, color: '#dcb595', detail: '#aa674e', marks: [[0, 3, 12, 2], [0, 8, 12, 1], [7, 7, 3, 3]] },
+  { name: 'Saturn', radius: 58232, octave: 3, color: '#ddca8d', detail: '#f6e5a8', marks: [[0, 3, 12, 2], [0, 7, 12, 1]] },
+  { name: 'Uranus', radius: 25362, color: '#8dddda', detail: '#b6eeeb', marks: [[0, 3, 12, 1], [1, 5, 8, 2]] },
+  { name: 'Neptune', radius: 24622, color: '#7f94ed', detail: '#a3b3ff', marks: [[1, 2, 7, 2], [4, 7, 6, 1]] },
 ];
 
-const [sun, earth] = planets;
+const earth = planets.find(({ name }) => name === 'Earth');
 const referenceFrequency = 261.625565;
 const tuning = [
   ['C', 1], ['D', 9 / 8], ['E', 81 / 64], ['F', 4 / 3],
@@ -52,10 +52,12 @@ function updatePlanets(date) {
 const sky = document.querySelector('#sky');
 const field = document.querySelector('#stars');
 const stars = [];
+const planetScroll = document.querySelector('#planet-scroll');
 const planetLayer = document.querySelector('#planets');
 const tooltip = document.querySelector('#tooltip');
 const planetName = document.querySelector('#planet-name');
-const planetDistance = document.querySelector('#planet-distance');
+const distanceFromSun = document.querySelector('#distance-from-sun');
+const distanceFromEarth = document.querySelector('#distance-from-earth');
 const planetNote = document.querySelector('#planet-note');
 const soundButton = document.querySelector('#sound');
 const audioError = document.querySelector('#audio-error');
@@ -140,19 +142,20 @@ function showTooltip() {
     ? planets.find((planet) => planet.button === document.activeElement)
     : undefined;
   const planet = hovered ?? focused ?? selected;
-  tooltip.hidden = !planet;
+  const button = planet?.button.getBoundingClientRect();
+  tooltip.hidden = !button || button.right <= 0 || button.left >= sky.clientWidth;
   for (const body of planets) {
     body.button.removeAttribute('aria-describedby');
   }
-  if (!planet) return;
+  if (tooltip.hidden) return;
 
   planetName.textContent = planet.name;
-  planetDistance.textContent = planet.distance.toFixed(3) + ' AU from Earth';
+  distanceFromSun.textContent = planet.sunDistance.toFixed(3) + ' AU from Sun';
+  distanceFromEarth.textContent = planet.distance.toFixed(3) + ' AU from Earth';
   planetNote.textContent = planet.pitch.name + ' · ' + planet.pitch.frequency.toFixed(1) + ' Hz';
   tooltip.style.setProperty('--planet-color', planet.color);
   planet.button.setAttribute('aria-describedby', 'tooltip');
 
-  const button = planet.button.getBoundingClientRect();
   const width = tooltip.offsetWidth;
   const height = tooltip.offsetHeight;
   const left = Math.max(12, Math.min(sky.clientWidth - width - 12, button.left + (button.width - width) / 2));
@@ -182,24 +185,32 @@ function drawSky(width, height) {
 
 function placePlanets() {
   const { clientWidth: width, clientHeight: height } = sky;
-  const radius = Math.max(68, Math.min(width / 2 - 24, height * 0.45, 440));
-  const farthest = Math.max(...planets.map((planet) => planet.sunDistance));
   const shortestRadius = Math.log(2439.4);
   const sizeRange = Math.log(69911) - shortestRadius;
   const compact = Math.min(1, width / 650);
-
-  for (const planet of planets) {
+  const bodies = planets.map((planet) => {
     const relativeRadius = (Math.log(planet.radius) - shortestRadius) / sizeRange;
     const coreSize = 10 + (24 + 23 * compact) * relativeRadius;
     const spriteSize = planet.name === 'Saturn' ? coreSize * 20 / 12 : coreSize;
-    const angle = (planet.angle ?? 0) * Math.PI / 180;
-    const offset = planet === sun ? 0 : radius * (
-      0.32 + 0.68 * Math.log1p(planet.sunDistance) / Math.log1p(farthest)
-    );
+    return { planet, spriteSize, hitWidth: Math.max(44, spriteSize) };
+  }).sort((left, right) => left.planet.sunDistance - right.planet.sunDistance);
 
+  const padding = Math.max(36, Math.min(width * 0.055, 80));
+  const minimumGap = 14;
+  const occupied = bodies.reduce((sum, body) => sum + body.hitWidth, 0) + minimumGap * (bodies.length - 1);
+  const farthest = bodies.at(-1).planet.sunDistance;
+  // Reserve room for the buttons, then distribute the remaining space by AU.
+  const pixelsPerAu = Math.max(0, planetLayer.clientWidth - 2 * padding - occupied) / farthest;
+  let left = padding;
+  let previousDistance = 0;
+
+  for (const { planet, spriteSize, hitWidth } of bodies) {
+    left += (planet.sunDistance - previousDistance) * pixelsPerAu;
     planet.button.style.setProperty('--sprite-size', spriteSize + 'px');
-    planet.button.style.left = width / 2 + Math.cos(angle) * offset + 'px';
-    planet.button.style.top = height / 2 + Math.sin(angle) * offset + 'px';
+    planet.button.style.left = left + hitWidth / 2 + 'px';
+    planet.button.style.top = height / 2 + 'px';
+    left += hitWidth + minimumGap;
+    previousDistance = planet.sunDistance;
   }
 
   drawSky(width, height);
@@ -284,6 +295,7 @@ for (const planet of planets) addPlanet(planet);
 updateAudioControls();
 placePlanets();
 new ResizeObserver(placePlanets).observe(sky);
+planetScroll.addEventListener('scroll', showTooltip, { passive: true });
 
 setInterval(() => {
   updatePlanets(new Date());

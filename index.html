@@ -28,12 +28,15 @@
       <span class="sound-icon" aria-hidden="true"></span>
     </button>
   </header>
-  <main id="sky" aria-label="Sun-centered solar system map">
+  <main id="sky" aria-label="Solar system by distance from the Sun">
     <canvas id="stars" aria-hidden="true"></canvas>
-    <div id="planets"></div>
+    <div id="planet-scroll">
+      <div id="planets"></div>
+    </div>
     <div id="tooltip" class="tooltip" role="tooltip" hidden>
       <strong id="planet-name"></strong>
-      <span id="planet-distance"></span>
+      <span id="distance-from-sun"></span>
+      <span id="distance-from-earth"></span>
       <span id="planet-note"></span>
     </div>
     <p id="audio-error" class="audio-error" role="status" hidden></p>
