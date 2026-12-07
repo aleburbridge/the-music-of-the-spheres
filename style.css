@@ -230,7 +230,6 @@ h1 {
   bottom: max(16px, env(safe-area-inset-bottom));
   left: var(--edge);
   padding-top: 12px;
-  border-top: 1px solid #ffffff1c;
   color: var(--muted);
   font-size: 12px;
   text-align: center;
